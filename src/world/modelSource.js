@@ -7,16 +7,19 @@
  *   - 加载失败只打印单行 warn，不抛未捕获异常，不阻塞场景。
  */
 
+import { assetUrl } from '../core/basePath.js';
+
 export const LOCAL_BASE = '/models';
 
 /**
  * 把 '/models/xxx.glb' 展开成候选地址列表。
  * 本地优先且唯一：同名文件不存在时立即失败，不再尝试外网。
+ * 绝对路径经 assetUrl 补上部署基址（GitHub Pages 子路径部署必需）。
  */
 export function modelCandidates(path) {
   if (!path) return [];
   if (!path.startsWith('/')) return [path];
-  return [path];
+  return [assetUrl(path)];
 }
 
 /**
