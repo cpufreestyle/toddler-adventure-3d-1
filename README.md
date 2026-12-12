@@ -2,6 +2,27 @@
 
 3D 婴幼儿互动小游戏（Three.js + Vite）。第一视角幼童视角，陪护妈妈 NPC 与病房场景，支持语音与互动小任务。
 
+含两个版本：**网页版**（普通 2D HUD）与 **VR 版**（全场景坐姿手部追踪 WebXR，`src/xr/`）。
+
+## 部署（GitHub Pages）
+
+- 网页版：<https://cpufreestyle.github.io/toddler-adventure-3d/>
+- VR 版：<https://cpufreestyle.github.io/toddler-adventure-3d/vr/?xrdebug=1>
+
+Pages 部署在仓库子路径下，项目已做路径适配：
+
+- `vite.config.js` 设 `base: './'`，产物内 `index.html` / `assets/*` 用相对路径引用，
+  根路径与任意深度子路径都能命中。
+- 代码里以 `/` 开头的资源路径（`/models/xxx.glb`、`/textures/xxx.png`）统一经
+  `src/core/basePath.js` 的 `assetUrl()` 补 base 前缀。
+- 音频走 `import.meta.env.BASE_URL`（`src/core/audio.js`），随 base 自动适配。
+
+VR 版需要受信任的 HTTPS 或 `localhost`（WebXR 安全上下文要求），因此不能直接用
+`file://` 打开本地构建产物；用上面的公网地址，或本地起服务后 `adb reverse` 访问。
+
+本地开发调试 VR：`npm run dev -- --host 127.0.0.1` → `adb reverse tcp:5173 tcp:5173`
+→ 头显浏览器打开 `http://localhost:5173/?xrdebug=1`。详细操作见 `VR_HANDOFF.md`。
+
 ## 运行
 
 ```bash

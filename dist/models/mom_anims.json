@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T05:46:31.224Z",
+  "generatedAt": "2026-12-12T16:43:35.929Z",
   "generator": "scripts/sync-models.mjs",
   "expected": [
     "mom_idle_stand.glb",
@@ -72,6 +72,13 @@
       "boneNames": []
     },
     {
+      "name": "hourglass.glb",
+      "bytes": 213060,
+      "animations": [],
+      "hasSkin": false,
+      "boneNames": []
+    },
+    {
       "name": "med_bottle.glb",
       "bytes": 210536,
       "animations": [],
@@ -80,7 +87,7 @@
     },
     {
       "name": "mom.glb",
-      "bytes": 3046412,
+      "bytes": 7193396,
       "animations": [
         "Armature",
         "idle_tired",

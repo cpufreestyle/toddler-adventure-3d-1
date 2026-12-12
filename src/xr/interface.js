@@ -111,20 +111,34 @@ export function createXRInterface({ scene, camera, vfx }) {
       height += size * 1.5;
     }
     // Keep empty HUD pixels transparent so the child can see the tray and hands.
+    // 非聚焦态不画底板（完全透明），避免大面积色块破坏沉浸感；
+    // 聚焦态保留高亮块，作为手部对准控件的反馈。
     const h = button ? canvas.height : Math.min(canvas.height, height + 70);
     const top = panel === hud ? canvas.height - h - 32 : (canvas.height - h) / 2;
-    context.fillStyle = focused ? '#98ecd4' : 'rgba(14,39,46,.91)';
-    context.beginPath();
-    context.roundRect(0, top, canvas.width, h, button ? 128 : 50);
-    context.fill();
+    if (focused) {
+      context.fillStyle = '#98ecd4';
+      context.beginPath();
+      context.roundRect(0, top, canvas.width, h, button ? 128 : 50);
+      context.fill();
+    }
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     const scale = button ? 1 : Math.min(1, (h - 60) / Math.max(height, 1));
     for (const { line, size, color, offset } of rows) {
-      context.fillStyle = focused ? '#123942' : color;
       context.font = `500 ${size * scale}px sans-serif`;
       const y = button ? h / 2 : top + 35 + (offset + size * .7) * scale;
-      context.fillText(line, canvas.width / 2, y);
+      if (focused) {
+        context.fillStyle = '#123942';
+        context.fillText(line, canvas.width / 2, y);
+      } else {
+        // 无底板时靠描边保住可读性：深色外描 + 浅色内芯
+        context.lineJoin = 'round';
+        context.lineWidth = Math.max(3, size * scale * 0.16);
+        context.strokeStyle = 'rgba(0, 0, 0, 0.78)';
+        context.strokeText(line, canvas.width / 2, y);
+        context.fillStyle = color;
+        context.fillText(line, canvas.width / 2, y);
+      }
     }
     panel.texture.needsUpdate = true;
   }
