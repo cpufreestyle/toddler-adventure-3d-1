@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { ROOM, BED, BEDRAIL, CABINET, PROPS, FRUIT_ITEMS, ART, PLAYER } from '../game/storyData.js';
 import { loadGlb } from './modelSource.js';
+import { assetUrl } from '../core/basePath.js';
 import { MODEL_CONFIG, modelConfig, targetHeightOf } from './modelConfig.js';
 
 // 模型经 gltf-transform 压缩：meshopt 几何 + WebP 贴图，必须挂解码器
@@ -401,7 +402,7 @@ function cloudSheetTexture() {
 function applyWallTexture(material) {
   if (!ART.wallTexture) return;
   new THREE.TextureLoader().load(
-    ART.wallTexture,
+    assetUrl(ART.wallTexture),
     (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 8;

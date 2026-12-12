@@ -13,16 +13,41 @@ npm run preview   # 预览构建结果
 
 ## 3D 模型获取方式
 
-仓库**不包含** `.glb` 文件（原始模型体积 300MB+）。运行时按以下顺序自动回退加载：
+仓库**不包含** `.glb` 文件（原始模型体积 300MB+），运行时**只从本地 `public/models/` 加载**，
+绝不依赖外网 CDN —— 断网时不会卡在超时上，失败立刻回退程序化占位体。
 
-1. 本地 `public/models/<name>.glb` —— 本地开发 / 离线可用
-2. jsDelivr CDN —— `models-assets` 分支，带 CORS，浏览器可直接跨域加载
-3. GitHub Release 附件 —— [models-v1](https://github.com/hhhh124hhhh/toddler-adventure-3d/releases/tag/models-v1)，人工下载来源
-
-手动下载全部运行时模型到本地：
+模型存放在 `models-assets` 分支的 `public/models/`（运行时优化版，单个 0.2–0.5MB）。
+拉取方式：
 
 ```bash
-gh release download models-v1 --repo hhhh124hhhh/toddler-adventure-3d --pattern '*.glb' --dir public/models
+git fetch origin models-assets
+git checkout origin/models-assets -- public/models
+```
+
+如需人工下载，也可从 [models-v1](https://github.com/hhhh124hhhh/toddler-adventure-3d/releases/tag/models-v1)
+Release 附件获取。加载器实现见 `src/world/modelSource.js`。
+
+## 部署
+
+线上地址：<https://cpufreestyle.github.io/toddler-adventure-3d/>
+
+采用 GitHub Pages（`gh-pages` 分支放构建产物）。因 Pages 部署在仓库子路径下，
+项目已做路径适配：
+
+- `vite.config.js` 设 `base: './'`，产物内的 `index.html` / `assets/*` 用相对路径引用，
+  根路径与子路径部署都能命中。
+- 代码里以 `/` 开头的资源路径（`/models/xxx.glb`、`/textures/xxx.png`）统一经
+  `src/core/basePath.js` 的 `assetUrl()` 补 base 前缀。
+- 音频走 `import.meta.env.BASE_URL`（`src/core/audio.js`），随 base 自动适配。
+
+重新部署：
+
+```bash
+npm run build
+rm -rf /tmp/ta_pages && mkdir -p /tmp/ta_pages && cp -R dist/. /tmp/ta_pages/
+cd /tmp/ta_pages && touch .nojekyll && git init -q -b gh-pages \
+  && git add -A && git commit -m "deploy: 更新静态产物" \
+  && git push -f https://github.com/cpufreestyle/toddler-adventure-3d.git gh-pages:gh-pages
 ```
 
 Release 附件命名规则：
